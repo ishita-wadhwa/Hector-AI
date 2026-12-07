@@ -1,0 +1,147 @@
+"""
+Keyword Registry
+
+Single source of truth for the predefined keyword → bucket mapping.
+Loaded by agent_preprocessing (for classification) and orchestrator (for keyword suggestions).
+"""
+
+KEYWORD_REGISTRY = {
+    "DSP": [
+        # ── Seed keywords ──────────────────────────────────────────
+        "Amazon DSP",
+        "Amazon Demand Side Platform",
+        # ── Existing keywords ──────────────────────────────────────
+        "Geo Location Targeting",
+        "Include or Exclude Audience in Amazon DSP",
+        "frequency capping",
+        "Amazon DSP vs SSP",
+        "Amazon DSP retargeting ads",
+        "Common Amazon DSP Mistakes",
+        "Amazon DSP Full-Funnel Strategy",
+        "Amazon DSP Video Ads",
+        "Amazon DSP for Non-Endemic Brands",
+        "Amazon DSP Campaign Setup",
+        "Amazon DSP Performance+",
+        "Order",
+        "Line Item",
+    ],
+    "AMC": [
+        # ── Seed keywords ──────────────────────────────────────────
+        "Amazon Marketing Cloud",
+        # ── Existing keywords ──────────────────────────────────────
+        "Time to conversion",
+        "Multi-touch Attribution",
+        "Tentpole Phase Overlap",
+        "New-to-Brand Metrics in AMC",
+        "Audience Overlap Analysis",
+        "Reach & Incrementality Insights",
+        "Add-to-Cart audiences",
+        "AMC Audiences",
+        "AMC Paid Features",
+        "Amazon Marketing Cloud (AMC) Custom Audiences",
+        "Product Detail Page View audiences",
+        "Purchase audiences",
+        "Lookalike audiences",
+        "First party Data",
+    ],
+    "MCP": [
+        "Amazon MCP",
+        "Hector MCP",
+        "MCP for Amazon Ads",
+        "Model Context Protocol for Amazon Ads",
+    ],
+    "Search": [
+        # ── Seed keywords ──────────────────────────────────────────
+        "Amazon PPC Dayparting",
+        "Amazon Dayparting",
+        "Amazon Rule-based Automation",
+        "Amazon Keyword Harvesting",
+        "Amazon PPC Tools",
+        "Amazon PPC Softwares",
+        "Best Amazon PPC Tools",
+        "Amazon product launch strategy",
+        "Amazon Vine Program",
+        "Amazon Long Term Storage Fees",
+        "Amazon Order Defect Rate",
+        "Reduce ACOS on Amazon",
+        "How to Create an Amazon Storefront",
+        "Amazon Virtuals Bundles",
+        "Win the Buy Box on Amazon",
+        "How to Create Amazon Deals",
+        "Amazon seller feedback",
+        "Rapid Retail Analytics",
+        "Amazon Brand Analytics",
+        "Amazon Brand Metrics",
+        "Amazon Choice Badge",
+        "A+ Content",
+        "Amazon Marketing Stream",
+        "Amazon A10 Algorithm",
+        "Amazon ACOS",
+        "Bid Boosting",
+        "Inventory Management",
+        "Amazon FBA Packaging Requirements",
+        "Amazon FBA Fees",
+        "Amazon Ads Halo Sales",
+        "Search Term Report",
+        "Search Query Performance Report",
+        "Amazon A9 Algorithm",
+        "Amazon Attribution",
+        "Amazon Backend Keywords",
+        "Amazon Best Sellers Rank",
+        "Product title, Bullet Points & description",
+        "Amazon Business Reports: A Complete Guide for Sellers",
+        "Amazon Conversion Rate Optimization",
+        "Amazon FBA vs FBM",
+        "Amazon Keywords vs Search Terms Explained",
+        "Amazon Lightning Deals",
+        "Amazon Packaging Requirements",
+        "Amazon PPC Audit",
+        "Amazon PPC Bidding Strategies",
+        "Amazon Placement Bid Modifiers",
+        "Amazon PPC Negative Keywords",
+        "Amazon Keyword Match Types",
+        "Amazon PPC Keyword Research",
+        "Amazon PPC Catch All Campaign",
+        "Keyword Harvesting",
+        "Amazon PPC Bulk Operations",
+        "Amazon Product Bundling",
+        "Rule Based Automation",
+        "Dayparting",
+        "Amazon TACoS",
+        "Search Term Negation",
+        "Amazon PPC Dayparting",
+        "Amazon Search Query Performance",
+        "PPC Amazon Campaign",
+        "Amazon Unboxed",
+        "Targeting 360",
+        "Text Categorization",
+        "Textual Categorization",
+        "ASIN Categorization",
+        "Snapshot",
+        "Master overview",
+        "Snapshot View",
+        "Lookback period",
+        "Rule Based Automation - Budget",
+        "Rule Based Automation - Bids",
+        "Rule Based Automation - Placement",
+        "Rule Based Automation - Keyword Harvesting",
+        "Rule Based Automation - ASIN Harvesting",
+        "Rule Based Automation - ASIN Negation",
+        "Rule Based Automation - Keyword Negation",
+        "Rule Based Automation - Status",
+        "Sponsored ads",
+        "Sponsored products",
+        "Sponsored brands",
+        "Sponsored display",
+    ],
+}
+
+
+def get_formatted_registry() -> str:
+    """Return the full registry as formatted text suitable for LLM prompts."""
+    lines = []
+    for bucket, keywords in KEYWORD_REGISTRY.items():
+        lines.append(f"\n[{bucket} bucket]")
+        for kw in keywords:
+            lines.append(f"  - {kw}")
+    return "\n".join(lines)

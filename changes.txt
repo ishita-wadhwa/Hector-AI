@@ -1,0 +1,112 @@
+Pipeline Changes — May 15, 2026
+================================
+
+ISSUE DIAGNOSED
+---------------
+1. DSP/Search/AMC concepts were landing in MCP bucket because "Hector MCP" was
+   the only Hector-branded keyword in the registry. GPT matched anything
+   Hector-platform-related to it (pricing, automation rules, Targeting 360, etc.)
+
+2. Ops/business content (pricing, onboarding, billing, support tickets) was being
+   extracted as knowledge units despite having zero value for article writing.
+
+3. Two files failing at Stage 1 with "Unterminated string" JSON parse error due to
+   GPT response being cut off at the 8192 token output limit.
+
+Source of misclassifications confirmed via grep on outputs/ — traced to:
+  DSP Training 3 - 11-10-2025-2026040711561372.pdf
+
+Failed files:
+  ACPL X Hector Walkthrough - 12-23-2025.pdf
+  Noise X Hector AMC Audience Creation Walkthrough - 11-20-2025.pdf
+
+
+CHANGES MADE
+------------
+
+FILE 1: agent.py — Stage 3 Prompt (_classify_and_structure)
+------------------------------------------------------------
+
+Change A — Added CONTENT FILTER block
+Location: Inside prompt string, after KEYWORD REGISTRY, before MEETING CONTENT
+
+Tells GPT to skip and not extract the following as knowledge units:
+  - Pricing structures, fee models, wallet funding, billing, GST, invoices
+  - Platform onboarding steps, account setup, integration checklists
+  - Support tickets, Pylon escalations, bug reports, OTP/login issues
+  - Hiring processes, interview frameworks, job roles
+  - Event promotions, discount codes, booth presence, community CTAs
+  - Transcript quality issues, redaction notes, hallucination warnings
+  - Internal meeting logistics, scheduling, follow-up coordination
+  - Meeting-specific troubleshooting (diagnosing client data discrepancies,
+    cross-account validation of a specific issue, checking if a bug is
+    isolated or systemic — one-off diagnostic actions, not reusable concepts)
+  - Account-specific decisions assigned to a named person for a specific client
+
+Change B — Added BUCKET DISAMBIGUATION block
+Location: Inside prompt string, after CONTENT FILTER, before MEETING CONTENT
+
+Explicitly separates "Hector MCP" (AI/LLM protocol ONLY) from Hector platform
+features. Mapping rules added:
+  Hector automation rules, rule types, rule scheduling
+    → Search | matched_keyword: "Rule Based Automation" or sub-rule keyword
+  Targeting 360 (filtering, reporting, optimization workspace)
+    → Search | matched_keyword: "Targeting 360"
+  Text Categorization / Textual Categorization
+    → Search | matched_keyword: "Text Categorization"
+  Hector DSP training, DSP campaign setup, DSP console walkthroughs
+    → DSP | matched_keyword: "Amazon DSP Campaign Setup"
+  Hector AMC audience creation, activation, push to DSP
+    → AMC | matched_keyword: "AMC Audiences" or closest AMC keyword
+  Hector bid engine (HectorBid), DSP bid logic
+    → DSP | matched_keyword: "Amazon DSP Campaign Setup" or "Line Item"
+  Hector Snapshot, Master Overview, reporting dashboards
+    → Search | matched_keyword: "Snapshot View" or "Master overview"
+  Hector SQP ingestion, Search Query Performance workflows
+    → Search | matched_keyword: "Search Query Performance Report"
+  Hector dayparting workflows
+    → Search | matched_keyword: "Dayparting"
+
+Change C — Extended KEYWORD MISMATCH CHECK examples
+Location: Inside existing KEYWORD MISMATCH CHECK section of prompt
+
+Added three explicit anti-patterns:
+  - Don't map "Hector automation rules / Targeting 360 / Text Categorization"
+    → "Hector MCP" (these are Search features)
+  - Don't map "Hector DSP training / DSP pricing" → "Hector MCP" (these are DSP)
+  - Don't map "Hector AMC audience creation/activation" → "Hector MCP" (this is AMC)
+
+
+FILE 2: stage1_ingest_dynamic.py — ClickUp PDF Ingestion (_ingest_clickup_pdf)
+-------------------------------------------------------------------------------
+
+Change — Increased max_completion_tokens from 8192 to 16384
+Location: Line 306, inside ai_client.chat.completions.create() call
+
+Reason: Large PDFs with long transcripts caused GPT's JSON output to exceed
+the 8192 token limit and get truncated mid-string. json.loads() then threw
+"Unterminated string" and the entire file failed. Doubling the limit to 16384
+gives enough room for even the longest transcripts.
+
+
+TEST RESULTS
+------------
+Validated on 20 sampled files (diverse mix: DSP training, AMC walkthroughs,
+MCP integration calls, automation rules, text categorization, kickoff calls):
+
+  Files processed : 20/20 (0 failures — previously 2 failing)
+  Total units     : 201
+  DSP             : 24  (11.9%)
+  AMC             : 37  (18.4%)
+  MCP             :  5  ( 2.5%)
+  Search          : 134 (66.7%)
+  UNKNOWN         :  1  ( 0.5%)
+
+  Bucket misclassifications : 0
+  Ops content leaked        : 0
+  MCP units verified        : All 5 are genuinely about AI/ChatGPT/MCP protocol
+
+Output files:
+  outputs/sample20_v2/sample20_v2_units.json
+  outputs/sample20_v2/sample20_v2_for_review.xlsx  (3 sheets: Knowledge Units,
+                                                     Run Summary, Bucket Distribution)
